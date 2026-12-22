@@ -1,0 +1,23 @@
+name: Gerar ISO do NexusOS
+on: workflow_dispatch
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir em um Debian 13
+        run: |
+          mkdir -p saida
+          docker run --privileged --rm -v "$PWD:/repo" debian:trixie bash -c '
+            set -e
+            mkdir /root/obra && cp /repo/construir-nexusos.sh /root/obra/
+            cd /root/obra
+            bash construir-nexusos.sh
+            cp nexusos-build/*.iso /repo/saida/
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NexusOS-ISO
+          path: saida/*.iso
+          compression-level: 0
